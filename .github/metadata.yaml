@@ -1,0 +1,12 @@
+# .github/metadata.yaml
+description: "Swift implementation of the WHATWG Fetch Living Standard."
+topics:
+  - standards
+  - whatwg
+  - fetch
+  - http
+  - web-standards
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: standards
