@@ -27,7 +27,7 @@ extension WHATWG.Fetch.XContentTypeOptions {
     /// strings and stripped of spaces and tabs. The result is `true` only
     /// when the first value is `nosniff`, compared ASCII case-insensitively.
     /// No values, as for a missing field, gives `false`.
-    public static func determineNosniff(values: some Sequence<some StringProtocol>) -> Bool {
+    public static func determineNosniff(values: some Swift.Sequence<some StringProtocol>) -> Bool {
         var combined: [UInt8] = []
         var isPresent = false
         for value in values {
@@ -44,7 +44,7 @@ extension WHATWG.Fetch.XContentTypeOptions {
     /// Field names are matched ASCII case-insensitively. Fields with
     /// other names are ignored.
     public static func determineNosniff(
-        headers: some Sequence<(name: String, value: String)>
+        headers: some Swift.Sequence<(name: String, value: String)>
     ) -> Bool {
         determineNosniff(
             values: headers.lazy

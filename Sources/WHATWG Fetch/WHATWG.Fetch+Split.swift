@@ -44,7 +44,7 @@ extension WHATWG.Fetch {
         return value
     }
 
-    static func isASCIICaseInsensitiveMatch(_ a: some Collection<UInt8>, _ b: some Collection<UInt8>) -> Bool {
+    static func isASCIICaseInsensitiveMatch(_ a: some Swift.Collection<UInt8>, _ b: some Swift.Collection<UInt8>) -> Bool {
         a.count == b.count && zip(a, b).allSatisfy { lowercased($0) == lowercased($1) }
     }
 
