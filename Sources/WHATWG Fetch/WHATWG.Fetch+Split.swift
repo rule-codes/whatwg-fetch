@@ -1,11 +1,4 @@
 extension WHATWG.Fetch {
-    /// The splitting half of Fetch's "get, decode, and split", over the bytes
-    /// of a combined field value.
-    ///
-    /// Commas inside a quoted string do not split. Each value keeps its
-    /// quotes and backslashes and loses leading and trailing spaces and tabs.
-    /// Working on bytes gives the same values as isomorphic decoding, because
-    /// the algorithm only looks at ASCII code points.
     static func split(_ input: [UInt8]) -> [ArraySlice<UInt8>] {
         var values: [ArraySlice<UInt8>] = []
         var position = input.startIndex
@@ -25,8 +18,6 @@ extension WHATWG.Fetch {
         }
     }
 
-    /// Collect an HTTP quoted string, keeping it as written: moves past the
-    /// opening quote, its content and the closing quote, if there is one.
     private static func skipQuotedString(_ input: [UInt8], _ position: inout Int) {
         position += 1
         while position < input.endIndex {
