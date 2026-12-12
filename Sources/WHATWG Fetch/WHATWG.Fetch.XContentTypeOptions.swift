@@ -13,25 +13,21 @@ extension WHATWG.Fetch.XContentTypeOptions {
         }
     }
 
+    @inlinable
     public static func determineNosniff(values: some Swift.Sequence<some StringProtocol>) -> Bool {
-        var combined: [UInt8] = []
-        var isPresent = false
-        for value in values {
-            if isPresent { combined += [0x2C, 0x20] }
-            combined += value.utf8
-            isPresent = true
-        }
-        guard isPresent, let first = WHATWG.Fetch.split(combined).first else { return false }
+        var lines = values.makeIterator()
+        guard let line = lines.next(), let first = WHATWG.Fetch.firstValue(of: line.utf8) else { return false }
         return WHATWG.Fetch.isASCIICaseInsensitiveMatch(first, Self.nosniff.value.utf8)
     }
 
+    @inlinable
     public static func determineNosniff(
         headers: some Swift.Sequence<(name: String, value: String)>
     ) -> Bool {
         determineNosniff(
             values: headers.lazy
                 .filter { WHATWG.Fetch.isASCIICaseInsensitiveMatch($0.name.utf8, Self.name.utf8) }
-                .map(\.value)
+                .map { $0.value }
         )
     }
 }
