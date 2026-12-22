@@ -1,5 +1,5 @@
 extension WHATWG.Fetch {
-    @frozen public enum XContentTypeOptions: Sendable, Hashable, CaseIterable {
+    @frozen public enum XContentTypeOptions: Hashable, CaseIterable {
         case nosniff
     }
 }
