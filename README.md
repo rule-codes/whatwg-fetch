@@ -4,6 +4,13 @@ Use this package when you send or read the X-Content-Type-Options response heade
 
 Class: standard.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/whatwg-fetch", branch: "main")`
+- `.product(name: "WHATWG Fetch", package: "whatwg-fetch")`
+
 ## Products
 
 - `WHATWG Fetch` (library)
