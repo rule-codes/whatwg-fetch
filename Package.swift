@@ -21,6 +21,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg", branch: "main"),
+        .package(url: "https://github.com/rule-codes/whatwg-infra", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg-url", branch: "main"),
     ],
     targets: [
@@ -33,6 +34,7 @@ let package = Package(
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .product(name: "WHATWG", package: "whatwg"),
+                .product(name: "WHATWG Infra", package: "whatwg-infra"),
                 .product(name: "WHATWG URL", package: "whatwg-url"),
             ]
         ),

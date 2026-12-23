@@ -3,6 +3,7 @@ public import Byte
 import IETF_RFC_3986
 import IETF_RFC_4648
 public import IETF_RFC_6838
+import WHATWG_Infra
 public import WHATWG_URL
 
 extension WHATWG.Fetch {
@@ -27,10 +28,10 @@ extension WHATWG.Fetch.DataURL {
         url.fragment = nil
         let input = url.description.utf8.dropFirst("data:".utf8.count)
         guard let comma = input.firstIndex(of: UInt8(ascii: ",")) else { throw .missingComma }
-        var type = WHATWG.Fetch.trimmed(input[..<comma])
+        var type = WHATWG.Infra.Whitespace.stripped(input[..<comma])
         var body = IETF.RFC.`3986`.percentDecode(input[input.index(after: comma)...])
         if let shortened = Self.withoutBase64(type) {
-            guard let decoded = WHATWG.Fetch.decode(forgivingBase64: body) else { throw .invalidBase64 }
+            guard let decoded = WHATWG.Infra.ForgivingBase64.decode(body) else { throw .invalidBase64 }
             body = decoded.map(\.bitPattern)
             type = shortened
         }

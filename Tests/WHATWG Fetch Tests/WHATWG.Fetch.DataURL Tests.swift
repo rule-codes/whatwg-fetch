@@ -41,6 +41,7 @@ struct `WHATWG.Fetch.DataURL Tests` {
         ("data:;base64,WA=", .invalidBase64),
         ("data:;base64,W===", .invalidBase64),
         ("data:;base64,W!Fh", .invalidBase64),
+        ("data:;base64,W%0BGF", .invalidBase64),
     ])
     func `names what the standard calls failure`(url: String, error: WHATWG.Fetch.DataURL.Error) {
         #expect(throws: error) { try Self.read(url) }
