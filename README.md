@@ -1,6 +1,6 @@
 # whatwg-fetch
 
-Use this package when you read or write a data: URL, or send or read the X-Content-Type-Options response header, of the WHATWG Fetch Living Standard.
+Use this package when you send or read the X-Content-Type-Options response header of the WHATWG Fetch Living Standard.
 
 Class: standard.
 
