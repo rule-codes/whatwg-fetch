@@ -20,6 +20,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg-infra", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg-url", branch: "main"),
@@ -44,8 +45,10 @@ let package = Package(
                 .target(name: "WHATWG Fetch"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "WHATWG URL", package: "whatwg-url"),
-            ]
+            ],
+            exclude: ["Fixtures"]
         ),
     ],
     swiftLanguageModes: [.v6]
