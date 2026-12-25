@@ -47,22 +47,33 @@ extension WHATWG.Fetch.DataURL {
             (0x20...0x7E).contains(byte) && !",#?".utf8.contains(byte)
         }
         guard writable else { throw .unwritableType }
-        var escaped: [UInt8] = []
-        escaped.reserveCapacity(body.count)
-        let digits = [UInt8]("0123456789ABCDEF".utf8)
-        for byte in body.lazy.map(\.bitPattern) {
-            if (0x21...0x7E).contains(byte), byte != UInt8(ascii: "%"), byte != UInt8(ascii: "#") {
-                escaped.append(byte)
-            } else {
-                escaped.append(UInt8(ascii: "%"))
-                escaped.append(digits[Int(byte >> 4)])
-                escaped.append(digits[Int(byte & 0x0F)])
+        let escapedLength = body.reduce(into: 0) { $0 += Self.isWrittenAsIs($1.bitPattern) ? 1 : 3 }
+        let plainLength = ",".utf8.count + escapedLength
+        let base64Length = ";base64,".utf8.count + (body.count + 2) / 3 * 4
+        var url = "data:"
+        url.reserveCapacity(url.utf8.count + type.utf8.count + Swift.min(plainLength, base64Length))
+        url += type
+        if base64Length < plainLength {
+            url += ";base64,"
+            IETF.RFC.`4648`.Base64.encode(body, into: &url)
+        } else {
+            url += ","
+            let digits = "0123456789ABCDEF".utf8
+            for byte in body.lazy.map(\.bitPattern) {
+                if Self.isWrittenAsIs(byte) {
+                    url.unicodeScalars.append(Unicode.Scalar(byte))
+                } else {
+                    url += "%"
+                    url.unicodeScalars.append(Unicode.Scalar(digits[digits.index(digits.startIndex, offsetBy: Int(byte >> 4))]))
+                    url.unicodeScalars.append(Unicode.Scalar(digits[digits.index(digits.startIndex, offsetBy: Int(byte & 0x0F))]))
+                }
             }
         }
-        let plain = "," + Swift.String(decoding: escaped, as: UTF8.self)
-        let encoded = IETF.RFC.`4648`.Base64.encode(body).map(\.underlying)
-        let base64 = ";base64," + Swift.String(decoding: encoded, as: UTF8.self)
-        return "data:" + type + (base64.utf8.count < plain.utf8.count ? base64 : plain)
+        return url
+    }
+
+    private static func isWrittenAsIs(_ byte: UInt8) -> Bool {
+        (0x21...0x7E).contains(byte) && byte != UInt8(ascii: "%") && byte != UInt8(ascii: "#")
     }
 
     private static func withoutBase64(_ type: Swift.Substring.UTF8View) -> Swift.Substring.UTF8View? {
