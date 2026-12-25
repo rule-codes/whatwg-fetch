@@ -19,10 +19,11 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg-infra", branch: "main"),
+        .package(url: "https://github.com/rule-codes/whatwg-mimesniff", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg-url", branch: "main"),
     ],
     targets: [
@@ -33,9 +34,10 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
-                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "WHATWG", package: "whatwg"),
                 .product(name: "WHATWG Infra", package: "whatwg-infra"),
+                .product(name: "WHATWG MIMESniff", package: "whatwg-mimesniff"),
                 .product(name: "WHATWG URL", package: "whatwg-url"),
             ]
         ),
@@ -44,8 +46,9 @@ let package = Package(
             dependencies: [
                 .target(name: "WHATWG Fetch"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "WHATWG MIMESniff", package: "whatwg-mimesniff"),
                 .product(name: "WHATWG URL", package: "whatwg-url"),
             ],
             exclude: ["Fixtures"]

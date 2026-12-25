@@ -2,18 +2,19 @@ import ASCII
 public import Byte
 import IETF_RFC_3986
 import IETF_RFC_4648
-public import IETF_RFC_6838
+import IETF_RFC_9110
 import WHATWG_Infra
+public import WHATWG_MIMESniff
 public import WHATWG_URL
 
 extension WHATWG.Fetch {
     // SOURCE: Fetch Standard, "data: URLs" (the data: URL struct)
     public struct DataURL: Hashable, Sendable {
-        public var mimeType: IETF.RFC.`6838`.MediaType
+        public var mimeType: WHATWG.MIMESniff.MIMEType
 
         public var body: [Byte]
 
-        public init(mimeType: IETF.RFC.`6838`.MediaType, body: [Byte]) {
+        public init(mimeType: WHATWG.MIMESniff.MIMEType, body: [Byte]) {
             self.mimeType = mimeType
             self.body = body
         }
@@ -41,8 +42,7 @@ extension WHATWG.Fetch.DataURL {
     }
 
     public func serialized() throws(Error) -> Swift.String {
-        let type = (["\(mimeType.type)/\(mimeType.subtype)"] + mimeType.parameters.map(\.description))
-            .joined(separator: ";")
+        let type = mimeType.description
         let writable = type.utf8.allSatisfy { byte in
             (0x20...0x7E).contains(byte) && !",#?".utf8.contains(byte)
         }
@@ -76,27 +76,27 @@ extension WHATWG.Fetch.DataURL {
         return rest.dropLast()
     }
 
-    private static func mimeType(of text: Swift.String) -> IETF.RFC.`6838`.MediaType {
-        if let whole = parsed(text) { return whole }
-        let parts = text.split(separator: ";", omittingEmptySubsequences: false)
-        guard let essence = parts.first, var result = parsed(Swift.String(essence)) else {
-            return IETF.RFC.`6838`.MediaType(
-                type: .text,
-                subtype: .init(__unchecked: (), rawValue: "plain"),
-                parameters: [.init(name: .init(__unchecked: (), rawValue: "charset"), value: "US-ASCII")]
-            )
+    private static func mimeType(of text: Swift.String) -> WHATWG.MIMESniff.MIMEType {
+        do throws(WHATWG.MIMESniff.MIMEType.Error) {
+            return try WHATWG.MIMESniff.MIMEType(text)
+        } catch {
+            return usASCIIText
         }
-        result.parameters = parts.dropFirst().flatMap { part in
-            parsed("\(essence);\(part)")?.parameters ?? []
-        }
-        return result
     }
 
-    private static func parsed(_ text: Swift.String) -> IETF.RFC.`6838`.MediaType? {
-        do throws(IETF.RFC.`6838`.MediaType.Error) {
-            return try IETF.RFC.`6838`.MediaType(text)
+    private static var usASCIIText: WHATWG.MIMESniff.MIMEType {
+        let plain = WHATWG.MIMESniff.MIMEType(
+            type: .init(unchecked: "text"),
+            subtype: .init(unchecked: "plain")
+        )
+        do throws(WHATWG.MIMESniff.MIMEType.Parameter.Error) {
+            let charset = try WHATWG.MIMESniff.MIMEType.Parameter(
+                name: .init(unchecked: "charset"),
+                value: "US-ASCII"
+            )
+            return .init(type: plain.type, subtype: plain.subtype, parameters: [charset])
         } catch {
-            return nil
+            return plain
         }
     }
 }
