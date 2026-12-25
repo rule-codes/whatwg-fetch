@@ -19,6 +19,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6454", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg", branch: "main"),
@@ -34,6 +35,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "IETF RFC 6454", package: "ietf-rfc-6454"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "WHATWG", package: "whatwg"),
                 .product(name: "WHATWG Infra", package: "whatwg-infra"),
@@ -46,6 +48,7 @@ let package = Package(
             dependencies: [
                 .target(name: "WHATWG Fetch"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 6454", package: "ietf-rfc-6454"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "WHATWG MIMESniff", package: "whatwg-mimesniff"),
