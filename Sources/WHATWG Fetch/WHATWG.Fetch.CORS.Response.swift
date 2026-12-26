@@ -1,10 +1,12 @@
 public import IETF_RFC_9110
+internal import Product_Macro
 
 extension WHATWG.Fetch.CORS {
+    @Memberwise
     @frozen public struct Response: Hashable {
         public var allowOrigin: Origin
 
-        public var credentials: Credentials
+        public var credentials: Credentials = .omit
 
         public var allowMethods: Allowance<IETF.RFC.`9110`.Method>?
 
@@ -13,22 +15,6 @@ extension WHATWG.Fetch.CORS {
         public var maxAge: Swift.Duration?
 
         public var exposeHeaders: Allowance<IETF.RFC.`9110`.Field.Name>?
-
-        public init(
-            allowOrigin: Origin,
-            credentials: Credentials = .omit,
-            allowMethods: Allowance<IETF.RFC.`9110`.Method>? = nil,
-            allowHeaders: Allowance<IETF.RFC.`9110`.Field.Name>? = nil,
-            maxAge: Swift.Duration? = nil,
-            exposeHeaders: Allowance<IETF.RFC.`9110`.Field.Name>? = nil
-        ) {
-            self.allowOrigin = allowOrigin
-            self.credentials = credentials
-            self.allowMethods = allowMethods
-            self.allowHeaders = allowHeaders
-            self.maxAge = maxAge
-            self.exposeHeaders = exposeHeaders
-        }
     }
 }
 

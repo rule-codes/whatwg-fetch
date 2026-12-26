@@ -26,6 +26,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/whatwg-infra", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg-mimesniff", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg-url", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -41,6 +42,7 @@ let package = Package(
                 .product(name: "WHATWG Infra", package: "whatwg-infra"),
                 .product(name: "WHATWG Mimesniff", package: "whatwg-mimesniff"),
                 .product(name: "WHATWG URL", package: "whatwg-url"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .testTarget(
