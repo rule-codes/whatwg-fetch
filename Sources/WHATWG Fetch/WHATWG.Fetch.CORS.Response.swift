@@ -131,7 +131,7 @@ extension WHATWG.Fetch.CORS.Response {
     ) -> Swift.String {
         switch allowance {
         case .any: "*"
-        case .listed(let listed): listed.map(\.description).joined(separator: ", ")
+        case .listed(let listed): listed.map { $0.description }.joined(separator: ", ")
         }
     }
 }
