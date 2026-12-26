@@ -1,3 +1,3 @@
 extension WHATWG {
-    @frozen public enum Fetch {}
+    public enum Fetch {}
 }

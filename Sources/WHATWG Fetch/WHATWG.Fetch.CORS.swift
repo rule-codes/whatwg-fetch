@@ -1,3 +1,3 @@
 extension WHATWG.Fetch {
-    @frozen public enum CORS {}
+    public enum CORS {}
 }
