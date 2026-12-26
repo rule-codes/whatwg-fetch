@@ -4,7 +4,7 @@ import IETF_RFC_3986
 import IETF_RFC_4648
 import IETF_RFC_9110
 import WHATWG_Infra
-public import WHATWG_MIMESniff
+public import WHATWG_Mimesniff
 public import WHATWG_URL
 
 extension WHATWG.Fetch {

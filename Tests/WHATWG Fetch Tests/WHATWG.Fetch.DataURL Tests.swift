@@ -1,7 +1,7 @@
 import Byte
 import Testing
 import WHATWG_Fetch
-import WHATWG_MIMESniff
+import WHATWG_Mimesniff
 import WHATWG_URL
 
 @Suite

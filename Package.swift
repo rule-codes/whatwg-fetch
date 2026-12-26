@@ -39,7 +39,7 @@ let package = Package(
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "WHATWG", package: "whatwg-publications"),
                 .product(name: "WHATWG Infra", package: "whatwg-infra"),
-                .product(name: "WHATWG MIMESniff", package: "whatwg-mimesniff"),
+                .product(name: "WHATWG Mimesniff", package: "whatwg-mimesniff"),
                 .product(name: "WHATWG URL", package: "whatwg-url"),
             ]
         ),
@@ -51,7 +51,7 @@ let package = Package(
                 .product(name: "IETF RFC 6454", package: "ietf-rfc-6454"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "WHATWG MIMESniff", package: "whatwg-mimesniff"),
+                .product(name: "WHATWG Mimesniff", package: "whatwg-mimesniff"),
                 .product(name: "WHATWG URL", package: "whatwg-url"),
             ],
             exclude: ["Fixtures"]
