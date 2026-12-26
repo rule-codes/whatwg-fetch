@@ -4,3 +4,5 @@ extension WHATWG.Fetch.CORS {
         case listed([Element])
     }
 }
+
+extension WHATWG.Fetch.CORS.Allowance: Swift.Sendable where Element: Swift.Sendable {}
