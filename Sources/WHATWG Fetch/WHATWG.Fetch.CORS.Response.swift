@@ -121,5 +121,3 @@ extension WHATWG.Fetch.CORS.Response {
         }
     }
 }
-
-extension WHATWG.Fetch.CORS.Response: Swift.Sendable {}

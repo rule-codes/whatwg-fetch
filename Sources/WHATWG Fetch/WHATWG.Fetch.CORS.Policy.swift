@@ -78,5 +78,3 @@ extension WHATWG.Fetch.CORS.Policy {
         }
     }
 }
-
-extension WHATWG.Fetch.CORS.Policy: Swift.Sendable {}
