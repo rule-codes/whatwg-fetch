@@ -141,6 +141,16 @@ import WHATWG_Fetch
         #expect(response.credentials == .omit)
     }
 
+    @Test
+    func `a response's exposed fields and maximum age are read`() throws {
+        let headers = Self.headers([
+            ("Access-Control-Allow-Origin", "*"), ("Access-Control-Expose-Headers", "ETag"), ("Access-Control-Max-Age", "600"),
+        ])
+        let response = try #require(WHATWG.Fetch.CORS.Response(headers: headers))
+        #expect(response.exposeHeaders == .listed([.init(unchecked: "ETag")]))
+        #expect(response.maxAge == .seconds(600))
+    }
+
     @Test(arguments: ["P UT", "PUT, GET", ""])
     func `a malformed requested method is no request`(method: Swift.String) {
         #expect(Self.preflight(method) == nil)
