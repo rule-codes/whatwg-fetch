@@ -16,8 +16,8 @@ extension WHATWG.Fetch.XContentTypeOptions {
     @inlinable
     public static func determineNosniff(values: some Swift.Sequence<some StringProtocol>) -> Bool {
         var lines = values.makeIterator()
-        guard let line = lines.next(), let first = WHATWG.Fetch.firstValue(of: line.utf8) else { return false }
-        return WHATWG.Fetch.isASCIICaseInsensitiveMatch(first, Self.nosniff.value.utf8)
+        guard let line = lines.next() else { return false }
+        return WHATWG.Fetch.isFirstValue(Self.nosniff.value.utf8, of: line.utf8)
     }
 
     @inlinable

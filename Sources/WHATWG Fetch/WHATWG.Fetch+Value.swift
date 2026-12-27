@@ -1,17 +1,14 @@
 extension WHATWG.Fetch {
     @inlinable
-    static func firstValue<Bytes: Swift.Collection<UInt8>>(of line: Bytes) -> Bytes.SubSequence? {
-        var position = line.startIndex
-        while position < line.endIndex, isWhitespace(line[position]) { line.formIndex(after: &position) }
-        let start = position
-        var end = position
-        while position < line.endIndex, line[position] != 0x2C {
-            let byte = line[position]
-            if byte == 0x22 { return nil }
-            line.formIndex(after: &position)
-            if !isWhitespace(byte) { end = position }
+    static func isFirstValue(_ value: some Swift.Collection<UInt8>, of line: some Swift.Collection<UInt8>) -> Bool {
+        var bytes = line.drop(while: isWhitespace).prefix { $0 != 0x2C }.makeIterator()
+        for expected in value {
+            guard let byte = bytes.next(), lowercased(byte) == lowercased(expected) else { return false }
         }
-        return line[start..<end]
+        while let byte = bytes.next() {
+            guard isWhitespace(byte) else { return false }
+        }
+        return true
     }
 
     @usableFromInline

@@ -47,8 +47,8 @@ extension WHATWG.Fetch.DataURL {
             (0x20...0x7E).contains(byte) && !",#?".utf8.contains(byte)
         }
         guard writable else { throw .unwritableType }
-        let escapedLength = body.reduce(into: 0) { $0 += Self.isWrittenAsIs($1.bitPattern) ? 1 : 3 }
-        let plainLength = ",".utf8.count + escapedLength
+        let escaped = body.count { !Self.isWrittenAsIs($0.bitPattern) }
+        let plainLength = ",".utf8.count + body.count + escaped * 2
         let base64Length = ";base64,".utf8.count + (body.count + 2) / 3 * 4
         var url = "data:"
         url.reserveCapacity(url.utf8.count + type.utf8.count + Swift.min(plainLength, base64Length))
@@ -58,14 +58,14 @@ extension WHATWG.Fetch.DataURL {
             IETF.RFC.`4648`.Base64.encode(body, into: &url)
         } else {
             url += ","
-            let digits = "0123456789ABCDEF".utf8
             for byte in body.lazy.map(\.bitPattern) {
                 if Self.isWrittenAsIs(byte) {
                     url.unicodeScalars.append(Unicode.Scalar(byte))
                 } else {
+                    let digits = ASCII.Hexadecimal.codes(byte)
                     url += "%"
-                    url.unicodeScalars.append(Unicode.Scalar(digits[digits.index(digits.startIndex, offsetBy: Int(byte >> 4))]))
-                    url.unicodeScalars.append(Unicode.Scalar(digits[digits.index(digits.startIndex, offsetBy: Int(byte & 0x0F))]))
+                    url.unicodeScalars.append(Unicode.Scalar(digits.high.underlying))
+                    url.unicodeScalars.append(Unicode.Scalar(digits.low.underlying))
                 }
             }
         }
@@ -78,9 +78,7 @@ extension WHATWG.Fetch.DataURL {
 
     private static func withoutBase64(_ type: Swift.Substring.UTF8View) -> Swift.Substring.UTF8View? {
         let marker = "base64".utf8
-        guard type.count >= marker.count,
-            WHATWG.Fetch.isASCIICaseInsensitiveMatch(type.suffix(marker.count), marker)
-        else { return nil }
+        guard WHATWG.Fetch.isASCIICaseInsensitiveMatch(type.suffix(marker.count), marker) else { return nil }
         var rest = type.dropLast(marker.count)
         while rest.last == UInt8(ascii: " ") { rest = rest.dropLast() }
         guard rest.last == UInt8(ascii: ";") else { return nil }

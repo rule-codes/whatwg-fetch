@@ -151,6 +151,169 @@ import WHATWG_Fetch
         #expect(response.maxAge == .seconds(600))
     }
 
+    @Test(arguments: [
+        (Swift.Duration.zero, "0"), (.milliseconds(1_999), "1"), (.seconds(-5), "0"),
+        (.seconds(Swift.Int64.max), "9223372036854775807"),
+        (.seconds(Swift.Int64.max) + .seconds(1), "9223372036854775808"),
+        (Swift.Duration(attoseconds: .max), "170141183460469231731"),
+        (Swift.Duration(attoseconds: .min), "0"),
+    ])
+    func `a maximum age of any length is written in whole seconds, from zero`(age: Swift.Duration, text: Swift.String) {
+        let response = WHATWG.Fetch.CORS.Response(allowOrigin: .any, maxAge: age)
+        #expect(Self.lines(response.fields) == ["Access-Control-Allow-Origin: *", "Access-Control-Max-Age: \(text)"])
+    }
+
+    @Test
+    func `every field of a response is written, and read back equal`() throws {
+        let response = WHATWG.Fetch.CORS.Response(
+            allowOrigin: .serialized(.init(unchecked: "https://a.example")),
+            credentials: .include,
+            allowMethods: .listed([.put, .delete]),
+            allowHeaders: .listed([.contentType, .authorization]),
+            maxAge: .seconds(600),
+            exposeHeaders: .listed([.etag, .vary])
+        )
+        #expect(
+            Self.lines(response.fields) == [
+                "Access-Control-Allow-Origin: https://a.example",
+                "Access-Control-Allow-Credentials: true",
+                "Access-Control-Allow-Methods: PUT, DELETE",
+                "Access-Control-Allow-Headers: Content-Type, Authorization",
+                "Access-Control-Max-Age: 600",
+                "Access-Control-Expose-Headers: ETag, Vary",
+            ]
+        )
+        #expect(WHATWG.Fetch.CORS.Response(headers: .init(response.fields)) == response)
+    }
+
+    @Test
+    func `a response of wildcards is written, and read back equal`() throws {
+        let response = WHATWG.Fetch.CORS.Response(
+            allowOrigin: .any,
+            allowMethods: .any,
+            allowHeaders: .any,
+            exposeHeaders: .any
+        )
+        #expect(
+            Self.lines(response.fields) == [
+                "Access-Control-Allow-Origin: *",
+                "Access-Control-Allow-Methods: *",
+                "Access-Control-Allow-Headers: *",
+                "Access-Control-Expose-Headers: *",
+            ]
+        )
+        #expect(WHATWG.Fetch.CORS.Response(headers: .init(response.fields)) == response)
+    }
+
+    @Test(arguments: [
+        ("Access-Control-Allow-Origin", "https://b.example"),
+        ("Access-Control-Allow-Methods", "P UT"),
+        ("Access-Control-Allow-Headers", "x token"),
+        ("Access-Control-Expose-Headers", "x token"),
+    ])
+    func `a repeated origin or a malformed list is no response`(name: Swift.String, value: Swift.String) {
+        let origin = ("Access-Control-Allow-Origin", "https://a.example")
+        #expect(WHATWG.Fetch.CORS.Response(headers: Self.headers([origin])) != nil)
+        #expect(WHATWG.Fetch.CORS.Response(headers: Self.headers([origin, (name, value)])) == nil)
+    }
+
+    @Test(arguments: [["-5"], ["1.5"], ["9223372036854775808"], ["600", "600"]])
+    func `a maximum age that is not one whole number is left out`(ages: [Swift.String]) throws {
+        let headers = Self.headers([("Access-Control-Allow-Origin", "*")] + ages.map { ("Access-Control-Max-Age", $0) })
+        let response = try #require(WHATWG.Fetch.CORS.Response(headers: headers))
+        #expect(response.maxAge == nil)
+    }
+
+    @Test
+    func `any exposed field is a wildcard, which credentials take away`() throws {
+        let headers = Self.headers([("Origin", "https://a.example")])
+        let request = try #require(WHATWG.Fetch.CORS.Request(method: .get, headers: headers))
+        let open = WHATWG.Fetch.CORS.Policy(origins: .any, exposedHeaders: .any)
+        #expect(
+            Self.lines(open.fields(answering: request)) == [
+                "Access-Control-Allow-Origin: *", "Access-Control-Expose-Headers: *",
+            ]
+        )
+        let secret = WHATWG.Fetch.CORS.Policy(origins: .reflected, credentials: .include, exposedHeaders: .any)
+        #expect(
+            Self.lines(secret.fields(answering: request)) == [
+                "Access-Control-Allow-Origin: https://a.example", "Access-Control-Allow-Credentials: true", "Vary: Origin",
+            ]
+        )
+    }
+
+    @Test
+    func `a policy that exposes no field writes none`() throws {
+        let headers = Self.headers([("Origin", "https://a.example")])
+        let request = try #require(WHATWG.Fetch.CORS.Request(method: .get, headers: headers))
+        let policy = WHATWG.Fetch.CORS.Policy(origins: .any)
+        #expect(Self.lines(policy.fields(answering: request)) == ["Access-Control-Allow-Origin: *"])
+    }
+
+    @Test
+    func `a policy of wildcards names what was asked where credentials are sent`() throws {
+        let request = try #require(Self.preflight("PUT", headers: "x-token"))
+        let open = WHATWG.Fetch.CORS.Policy(origins: .any, methods: .any, requestHeaders: .any)
+        #expect(
+            Self.lines(open.fields(answering: request)) == [
+                "Access-Control-Allow-Origin: *", "Access-Control-Allow-Methods: *", "Access-Control-Allow-Headers: *",
+            ]
+        )
+        let secret = WHATWG.Fetch.CORS.Policy(
+            origins: .reflected,
+            credentials: .include,
+            methods: .any,
+            requestHeaders: .any
+        )
+        #expect(
+            Self.lines(secret.fields(answering: request)) == [
+                "Access-Control-Allow-Origin: https://a.example",
+                "Access-Control-Allow-Credentials: true",
+                "Access-Control-Allow-Methods: PUT",
+                "Access-Control-Allow-Headers: x-token",
+                "Vary: Origin",
+            ]
+        )
+    }
+
+    @Test
+    func `a response permits the methods and fields it lists, and a listed wildcard without credentials`() {
+        let silent = WHATWG.Fetch.CORS.Response(allowOrigin: .any)
+        #expect(silent.permits(method: .post, headers: [], credentials: .omit))
+        #expect(!silent.permits(method: .put, headers: [], credentials: .omit))
+        #expect(!silent.permits(method: .get, headers: [.contentType], credentials: .omit))
+        let listed = WHATWG.Fetch.CORS.Response(
+            allowOrigin: .any,
+            allowMethods: .listed([.put, "*"]),
+            allowHeaders: .listed([.contentType, .init(unchecked: "*")])
+        )
+        #expect(listed.permits(method: .put, headers: [.contentType], credentials: .include))
+        #expect(!listed.permits(method: .delete, headers: [], credentials: .include))
+        #expect(!listed.permits(method: .put, headers: [.etag], credentials: .include))
+        #expect(listed.permits(method: .delete, headers: [.etag], credentials: .omit))
+        #expect(!listed.permits(method: .put, headers: [.authorization], credentials: .omit))
+    }
+
+    @Test
+    func `a response with an origin permits that origin, and credentials only where it includes them`() {
+        let origin = IETF.RFC.`9110`.Field.Value(unchecked: "https://a.example")
+        let other = IETF.RFC.`9110`.Field.Value(unchecked: "https://b.example")
+        let plain = WHATWG.Fetch.CORS.Response(allowOrigin: .serialized(origin))
+        #expect(plain.permits(origin: origin, credentials: .omit))
+        #expect(!plain.permits(origin: origin, credentials: .include))
+        #expect(!plain.permits(origin: other, credentials: .omit))
+        let including = WHATWG.Fetch.CORS.Response(allowOrigin: .serialized(origin), credentials: .include)
+        #expect(including.permits(origin: origin, credentials: .include))
+        #expect(!including.permits(origin: other, credentials: .include))
+    }
+
+    @Test
+    func `the requested fields are read without the empty places between commas`() throws {
+        let request = try #require(Self.preflight("PUT", headers: "x-a,\t, x-b ,"))
+        #expect(request.preflight?.headers.map(\.description) == ["x-a", "x-b"])
+        #expect(Self.preflight("PUT", headers: "x token") == nil)
+    }
+
     @Test(arguments: ["P UT", "PUT, GET", ""])
     func `a malformed requested method is no request`(method: Swift.String) {
         #expect(Self.preflight(method) == nil)

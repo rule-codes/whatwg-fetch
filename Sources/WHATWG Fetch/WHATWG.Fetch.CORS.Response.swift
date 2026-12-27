@@ -59,7 +59,8 @@ extension WHATWG.Fetch.CORS.Response {
         if let allowMethods { fields.append(Self.field(.accessControlAllowMethods, Self.text(of: allowMethods))) }
         if let allowHeaders { fields.append(Self.field(.accessControlAllowHeaders, Self.text(of: allowHeaders))) }
         if let maxAge {
-            fields.append(Self.field(.accessControlMaxAge, Swift.String(Swift.max(0, maxAge.components.seconds))))
+            let seconds = Swift.max(0, maxAge.attoseconds / 1_000_000_000_000_000_000)
+            fields.append(Self.field(.accessControlMaxAge, seconds.description))
         }
         if let exposeHeaders {
             fields.append(Self.field(.accessControlExposeHeaders, Self.text(of: exposeHeaders)))

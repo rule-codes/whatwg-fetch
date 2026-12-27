@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/WHATWG Fetch/WHATWG.Fetch.DataURL.swift WHATWG.Fetch.DataURL.usASCIIText unrun",
+    "digest": "0213c04822a9174d",
+    "claim": "unreachable",
+    "reason": "The catch stands behind `WHATWG.MIMESniff.MIMEType.Parameter(name:value:)`, which throws only for a value with a code point outside HTTP quoted-string text. The one value handed over in `usASCIIText` is the literal \"US-ASCII\", which holds letters and a hyphen alone, so no input reaches the catch; the compiler asks for it because the initializer has a typed throw.",
+    "writer": 9951
+  }
+]

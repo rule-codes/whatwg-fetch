@@ -64,4 +64,19 @@ struct `WHATWG.Fetch.DataURL Tests` {
         let value = WHATWG.Fetch.DataURL(mimeType: type, body: [])
         #expect(throws: WHATWG.Fetch.DataURL.Error.unwritableType) { try value.serialized() }
     }
+
+    @Test(
+        arguments: [
+            ([0x0A, 0xBC, 0xDE, 0xF1, 0x7F], "data:text/plain,%0A%BC%DE%F1%7F"),
+            ([0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF], "data:text/plain;base64,////////"),
+            ([0x20, 0x21, 0x7E, 0x7F], "data:text/plain,%20!~%7F"),
+            ([], "data:text/plain,"),
+        ] as [([UInt8], String)]
+    )
+    func `escapes with two capital digits until base64 is shorter`(bytes: [UInt8], text: String) throws {
+        let type = try WHATWG.MIMESniff.MIMEType("text/plain")
+        let value = WHATWG.Fetch.DataURL(mimeType: type, body: bytes.map { Byte(bitPattern: $0) })
+        #expect(try value.serialized() == text)
+        #expect(try Self.read(text) == value)
+    }
 }
