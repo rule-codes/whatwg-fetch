@@ -22,7 +22,7 @@ extension WHATWG.Fetch.CORS.Response {
     public init?(headers: IETF.RFC.`9110`.Message.Headers) {
         let origins = headers[.accessControlAllowOrigin]
         guard origins.count == 1 else { return nil }
-        let included = headers[.accessControlAllowCredentials].map(\.text) == ["true"]
+        let included = headers[.accessControlAllowCredentials].map { $0.text } == ["true"]
         self.init(
             allowOrigin: origins[0].text == "*" ? .any : .serialized(origins[0]),
             credentials: included ? .include : .omit
@@ -30,17 +30,17 @@ extension WHATWG.Fetch.CORS.Response {
         let methods = headers[.accessControlAllowMethods]
         if !methods.isEmpty {
             guard let listed = WHATWG.Fetch.CORS.methods(in: methods) else { return nil }
-            allowMethods = listed.map(\.description) == ["*"] ? .any : .listed(listed)
+            allowMethods = listed.map { $0.description } == ["*"] ? .any : .listed(listed)
         }
         let allowed = headers[.accessControlAllowHeaders]
         if !allowed.isEmpty {
             guard let listed = WHATWG.Fetch.CORS.names(in: allowed) else { return nil }
-            allowHeaders = listed.map(\.description) == ["*"] ? .any : .listed(listed)
+            allowHeaders = listed.map { $0.description } == ["*"] ? .any : .listed(listed)
         }
         let exposed = headers[.accessControlExposeHeaders]
         if !exposed.isEmpty {
             guard let listed = WHATWG.Fetch.CORS.names(in: exposed) else { return nil }
-            exposeHeaders = listed.map(\.description) == ["*"] ? .any : .listed(listed)
+            exposeHeaders = listed.map { $0.description } == ["*"] ? .any : .listed(listed)
         }
         let ages = headers[.accessControlMaxAge]
         if ages.count == 1, ages[0].text.utf8.allSatisfy({ (0x30...0x39).contains($0) }) {

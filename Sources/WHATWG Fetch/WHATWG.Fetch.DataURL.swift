@@ -33,7 +33,7 @@ extension WHATWG.Fetch.DataURL {
         var body = IETF.RFC.`3986`.percentDecode(input[input.index(after: comma)...])
         if let shortened = Self.withoutBase64(type) {
             guard let decoded = WHATWG.Infra.ForgivingBase64.decode(body) else { throw .invalidBase64 }
-            body = decoded.map(\.bitPattern)
+            body = decoded.map { $0.bitPattern }
             type = shortened
         }
         var text = Swift.String(decoding: type, as: UTF8.self)
@@ -58,7 +58,7 @@ extension WHATWG.Fetch.DataURL {
             IETF.RFC.`4648`.Base64.encode(body, into: &url)
         } else {
             url += ","
-            for byte in body.lazy.map(\.bitPattern) {
+            for byte in body.lazy.map({ $0.bitPattern }) {
                 if Self.isWrittenAsIs(byte) {
                     url.unicodeScalars.append(Unicode.Scalar(byte))
                 } else {
